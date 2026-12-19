@@ -99,6 +99,12 @@ select{font:inherit;font-size:13px;font-weight:500;background:transparent;color:
 table.tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.tb th{color:var(--sub);font-weight:600;font-size:11px;text-align:left;padding:6px 8px}.tb td{padding:7px 8px;border-top:1px solid var(--line)}
 #mc input{width:100%;background:var(--glass);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;margin:4px 0;font:inherit;font-size:14px;outline:none}
 @media(max-width:600px){.mcs{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+.tabs{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;margin:4px 0 16px}.tabs button{flex:1;padding:8px;font-weight:600;font-size:14px}.tabs button.on{background:color-mix(in srgb,var(--main) 18%,transparent);color:var(--main);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--main) 40%,transparent)}
+.fld{display:block;margin:10px 0}.fld>span{display:block;color:var(--sub);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}.fi{position:relative}.fi input{margin:0!important}.fi input:focus{border-color:var(--main)!important}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px;padding:4px 10px}
+.err{color:var(--err);font-size:13px;min-height:20px;margin:8px 0 2px}.btn.full{width:100%;margin:6px 0 0;padding:13px}.btn:disabled{opacity:.6;cursor:wait}
+.lnk{padding:0;color:var(--main);font-size:13px;font-weight:600;background:none}.lnk em{font-style:normal;color:var(--sub);font-weight:500;margin-left:6px}.lnk em.w{color:var(--err)}.fgrp{margin-top:6px}.hr{border:0;border-top:1px solid var(--line);margin:22px 0 14px}
+.acct{display:flex;gap:14px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px}.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--bg);background:linear-gradient(135deg,var(--main),var(--acc))}
 </style></head>
 <body><div class="app">
 <header><div class="logo">steno<b>type</b><small>speed practice for stenographers</small></div><div class="hb"><button id="stb" title="Stats">📊 stats</button><button id="best" title="Best times">🏆 best times</button><button id="gear" title="Settings">⚙ settings</button></div></header>
@@ -258,13 +264,42 @@ async function sync(){if(!sb||!user){smsg='sign in first';return}
  await pushState();smsg=`synced ✓  ↑${up.length} ↓${down}`}catch(e){smsg='error: '+(e.message||e)}
  ui()}
 function ui(){if(!$('#modal').classList.contains('hide')&&$('#mc').dataset.k==='sync')syncUI();if(view==='stats')draw()}
-function syncUI(){const i=(id,p,v,t)=>`<input id="${id}" type="${t||'text'}" placeholder="${p}" value="${esc(v)}">`;
+let aTab='in',aOpen=false,busy=false,aErr='',aE='',aShow=false;
+function syncUI(){
  $('#mc').dataset.k='sync';
- $('#mc').innerHTML=`<h3>cloud backup · supabase</h3><div class="row">${user?'signed in as '+esc(user.email):'not signed in'} ${smsg?'· '+esc(smsg):''}</div><h3>project</h3>${i('sbu','project url (https://xxxx.supabase.co)',cfg.url)}${i('sbk','anon / publishable key',cfg.key)}${user?`<button class="btn" id="sy">sync now</button><button class="btn alt" id="so">sign out</button>`:`<h3>account</h3>${i('sbe','email','','email')}${i('sbp','password (6+ characters)','','password')}<button class="btn" id="si">sign in</button><button class="btn alt" id="su">sign up</button>`}<div class="set"><span></span><button id="x">close ✕</button></div>`;
- const cs=()=>{cfg={url:$('#sbu').value.trim().replace(/\/$/,''),key:$('#sbk').value.trim()};LW('stsb',cfg);sbInit()};
- const go=fn=>async()=>{cs();if(!sb){smsg=smsg||'enter project url + key';return syncUI()}const {data,error}=await fn($('#sbe').value.trim(),$('#sbp').value);if(error)smsg=error.message;else if(data.session){user=data.session.user;await sync();return syncUI()}else smsg='check your email to confirm, then sign in';syncUI()};
- if(user){$('#sy').onclick=()=>{cs();sync()};$('#so').onclick=async()=>{await sb.auth.signOut();user=null;smsg='signed out';syncUI()}}else{$('#si').onclick=go((email,password)=>sb.auth.signInWithPassword({email,password}));$('#su').onclick=go((email,password)=>sb.auth.signUp({email,password}))}
- $('#x').onclick=()=>{modal(false);$('#mc').dataset.k=''};$('#modal').classList.remove('hide')}
+ const ok=!!(cfg.url&&cfg.key),up=aTab==='up';
+ const f=(id,l,v,t,ph,extra)=>`<label class="fld"><span>${l}</span><div class="fi"><input id="${id}" type="${t||'text'}" placeholder="${ph||''}" value="${esc(v||'')}" autocomplete="off" spellcheck="false">${extra||''}</div></label>`;
+ const proj=`<button class="lnk" id="tg">${aOpen||!ok?'▾':'▸'} project settings ${ok?'<em>connected</em>':'<em class="w">needed</em>'}</button>${aOpen||!ok?`<div class="fgrp">${f('sbu','project url',cfg.url,'text','https://xxxx.supabase.co')}${f('sbk','anon / publishable key',cfg.key,'text','paste your key')}</div>`:''}`;
+ let body;
+ if(user){body=`<div class="acct"><div class="av">${esc((user.email||'?')[0].toUpperCase())}</div><div style="min-width:0"><div class="pbs" style="overflow:hidden;text-overflow:ellipsis">${esc(user.email)}</div><div class="pbt">${esc(smsg||'signed in')}</div></div></div><div class="pbt" style="margin:14px 0 0">${hist().length} tests stored on this device · backed up automatically after every test</div><div><button class="btn" id="sy">${smsg==='syncing…'?'syncing…':'sync now'}</button><button class="btn alt" id="so">sign out</button></div>`}
+ else body=`<div class="tabs"><button data-tab="in" class="${up?'':'on'}">sign in</button><button data-tab="up" class="${up?'on':''}">create account</button></div>
+ ${f('sbe','email',aE,'email','you@example.com')}${f('sbp','password','',aShow?'text':'password',up?'6+ characters':'your password',`<button type="button" class="eye" id="eye">${aShow?'hide':'show'}</button>`)}${up?f('sbp2','confirm password','',aShow?'text':'password','repeat password'):''}
+ <div class="err">${esc(aErr)}</div><button class="btn full" id="go" ${busy?'disabled':''}>${busy?'one sec…':up?'create account':'sign in'}</button>
+ <div class="pbt" style="margin-top:10px">${up?'already have an account?':'new here?'} <button class="lnk" id="sw">${up?'sign in':'create account'}</button></div>`;
+ $('#mc').innerHTML=`<h3>cloud backup</h3>${body}<hr class="hr">${proj}<div class="set"><span></span><button id="x">close ✕</button></div>`;
+ const g=id=>$('#'+id);
+ const cs=()=>{if(!g('sbu'))return;const n={url:g('sbu').value.trim().replace(/\/$/,''),key:g('sbk').value.trim()};if(n.url!==cfg.url||n.key!==cfg.key||!sb){cfg=n;LW('stsb',cfg);sbInit()}};
+ g('tg').onclick=()=>{cs();aOpen=!aOpen;syncUI()};
+ g('x').onclick=()=>{cs();modal(false);$('#mc').dataset.k=''};
+ if(user){g('sy').onclick=()=>{cs();sync()};g('so').onclick=async()=>{await sb.auth.signOut();user=null;smsg='';aErr='';syncUI()};return}
+ const keep=()=>{aE=g('sbe').value};
+ $('#mc').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{keep();cs();aTab=b.dataset.tab;aErr='';syncUI()});
+ g('sw').onclick=()=>{keep();cs();aTab=up?'in':'up';aErr='';syncUI()};
+ g('eye').onclick=()=>{keep();cs();aShow=!aShow;const p=g('sbp').value;syncUI();g('sbp').value=p};
+ const submit=async()=>{if(busy)return;keep();cs();const em=aE.trim(),pw=g('sbp').value;
+  const fail=m=>{aErr=m;syncUI()};
+  if(!sb){aOpen=true;return fail(cfg.url&&cfg.key?(smsg||'could not connect'):'add your project url and key below first')}
+  if(!/^\S+@\S+\.\S+$/.test(em))return fail('enter a valid email');
+  if(pw.length<6)return fail('password needs at least 6 characters');
+  if(up&&pw!==g('sbp2').value)return fail("passwords don't match");
+  busy=true;aErr='';syncUI();
+  const r=up?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
+  busy=false;
+  if(r.error){const m=r.error.message||'';return fail(/invalid login/i.test(m)?'wrong email or password':/already registered/i.test(m)?'that email already has an account, try signing in':/confirm/i.test(m)?'email not confirmed. In Supabase turn off Authentication > Sign In / Providers > Email > Confirm email, then sign in again':m)}
+  if(r.data.session){user=r.data.session.user;aE='';await sync();return syncUI()}
+  fail('account created, but Supabase still requires email confirmation. Turn off "Confirm email" in Authentication > Sign In / Providers > Email, then sign in')};
+ g('go').onclick=submit;['sbe','sbp','sbp2'].forEach(id=>g(id)&&(g(id).onkeydown=e=>{if(e.key==='Enter')submit()}));
+ setTimeout(()=>g('sbe').focus(),30)}
 /* --- stats page --- */
 const F={r:'all',m:'all',s:'all'},CH={sp:1,ac:1,a1:1,a2:1};
 const avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0,hms=s=>{s=Math.round(s);return[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};

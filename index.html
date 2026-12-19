@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>stenotype</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--main:#5eead4;--sub:#5b6785;--text:#e6ecff;--err:#fb7185;--acc:#8b5cf6;--fs:30px;--glass:color-mix(in srgb,var(--text) 5%,transparent);--line:color-mix(in srgb,var(--text) 12%,transparent);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -16,7 +17,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .logo small{display:block;font-size:11px;color:var(--sub);font-weight:500;margin-top:6px;letter-spacing:.02em}
 button{font:inherit;color:var(--sub);background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:999px;transition:.15s}
 button:hover{color:var(--text)}button.on{color:var(--main)}
-.hb{display:flex;gap:8px}#best,#gear{background:var(--glass);border:1px solid var(--line);padding:8px 16px;font-size:13px;font-weight:500;backdrop-filter:blur(10px)}
+.hb{display:flex;gap:8px}#best,#gear,#stb{background:var(--glass);border:1px solid var(--line);padding:8px 16px;font-size:13px;font-weight:500;backdrop-filter:blur(10px)}
 #best:hover,#gear:hover{border-color:color-mix(in srgb,var(--main) 50%,transparent)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;justify-content:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:5px;font-size:13px;font-weight:500;margin:0 auto 30px;width:fit-content;max-width:100%}
 .bar .g{display:flex;align-items:center;gap:2px}.bar .g+.g{border-left:1px solid var(--line);padding-left:6px}
@@ -86,9 +87,21 @@ select{font:inherit;font-size:13px;font-weight:500;background:transparent;color:
 .pbst{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.pbst .l{color:var(--sub);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}.pbst .v{font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .pbempty{color:var(--sub);font-size:14px;padding:6px 0}
 @media(max-width:600px){:root{--fs:22px}.big .v{font-size:52px}.app{padding:18px 14px}.stage{padding:14px 16px;border-radius:18px}#res{padding:20px}.bar{border-radius:22px}}
+
+#stb,#best:hover,#stb:hover{border-color:color-mix(in srgb,var(--main) 50%,transparent)}
+#stats{padding-bottom:40px}.fl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0;align-items:center}.fl span{display:flex;gap:4px;align-items:center}
+.fl button,.pbback.sm{background:var(--glass);border:1px solid var(--line);padding:4px 14px;font-size:13px}.fl button.on{background:color-mix(in srgb,var(--main) 18%,transparent);border-color:color-mix(in srgb,var(--main) 50%,transparent);color:var(--main)}
+.sh{color:var(--sub);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:26px 0 10px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px;overflow:auto}
+.mcs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mc{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.mc .l{color:var(--sub);font-size:11px}.mc .v{font-size:30px;font-weight:800;color:var(--main);font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bars{display:flex;align-items:flex-end;gap:3px;padding-bottom:18px}.bc{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}.bc i{display:block;width:100%;background:var(--main);border-radius:4px 4px 0 0;min-height:1px}.bc span{position:absolute;bottom:-17px;left:-4px;right:-4px;text-align:center;font-size:9px;color:var(--sub)}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.tb th{color:var(--sub);font-weight:600;font-size:11px;text-align:left;padding:6px 8px}.tb td{padding:7px 8px;border-top:1px solid var(--line)}
+#mc input{width:100%;background:var(--glass);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;margin:4px 0;font:inherit;font-size:14px;outline:none}
+@media(max-width:600px){.mcs{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
 </style></head>
 <body><div class="app">
-<header><div class="logo">steno<b>type</b><small>speed practice for stenographers</small></div><div class="hb"><button id="best" title="Best times">🏆 best times</button><button id="gear" title="Settings">⚙ settings</button></div></header>
+<header><div class="logo">steno<b>type</b><small>speed practice for stenographers</small></div><div class="hb"><button id="stb" title="Stats">📊 stats</button><button id="best" title="Best times">🏆 best times</button><button id="gear" title="Settings">⚙ settings</button></div></header>
 <div id="test">
 <div class="bar" id="bar"></div>
 <div id="banner"></div><div id="live"></div>
@@ -96,6 +109,7 @@ select{font:inherit;font-size:13px;font-weight:500;background:transparent;color:
 <input id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
 </div>
 <div id="res" class="hide"></div>
+<div id="stats" class="hide"></div>
 <div class="hint"><kbd>enter</kbd> restart / continue &nbsp; · works with Plover, which types whole words and a space per stroke</div>
 </div>
 <div id="modal" class="hide"><div id="mc"></div></div>
@@ -123,7 +137,7 @@ function gen(n){const o=[];let cap=true;for(let i=0;i<n;i++){let w;if(S.set==='n
  if(S.punct&&S.set!=='numbers'){if(cap)w=w[0].toUpperCase()+w.slice(1);cap=false;const r=Math.random();if(r<.12){w+=',';}else if(r<.2){w+='.';cap=true}else if(r<.24){w+='?';cap=true}}o.push(w)}return o}
 let T={},wl=$('#wl'),wi=$('#wi'),inp=$('#in'),cr=$('#caret'),tm=null,pending=[],view='test';
 function reset(m){clearInterval(tm);T={m,words:[],idx:0,cur:'',st:[],ty:[],t:false,t0:0,tt:[0],lens:[],ok:0,acc:0,accT:0,err:0,miss:[],ls:-1,series:[],streak:0,best:0,ended:false,retries:0};inp.value=''}
-function show(v){view=v;$('#test').classList.toggle('hide',v!=='test');$('#res').classList.toggle('hide',v!=='res');if(v==='test')setTimeout(()=>inp.focus(),0)}
+function show(v){view=v;$('#test').classList.toggle('hide',v!=='test');$('#res').classList.toggle('hide',v!=='res');$('#stats').classList.toggle('hide',v!=='stats');if(v==='test')setTimeout(()=>inp.focus(),0)}
 function setList(){const a=W[S.set];return a&&a.length?[...new Set(a)]:null}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function bar(){if(S.mode==='set'&&!setList())S.mode='words';const t=S.mode==='time',fs=S.mode==='set',am=t?[15,30,60,120]:[10,25,50,100],cnt=fs?(setList()||[]).length:0;
@@ -143,7 +157,7 @@ const wpm=e=>e>0?T.ok/5/(e/60):0,accp=()=>T.accT?Math.round(100*T.acc/T.accT):10
 function live(){const e=T.t?(performance.now()-T.t0)/1000:0;let h='';
  if(T.m==='redo')h=`<span>redo ${Math.min(T.idx,T.words.length)}/${T.words.length}</span>`;else{h=`<span>${S.mode==='time'?Math.max(0,Math.ceil(S.amt-e)):T.idx+'/'+(S.mode==='set'?T.words.length:S.amt)}</span>`;if(S.lw)h+=`<span>${Math.round(wpm(e))} wpm</span>`;if(S.la)h+=`<span>${accp()}%</span>`}
  $('#live').innerHTML=h;if(T.m==='redo')$('#banner').textContent=`redo round: retype every word you missed (${T.retries} retr${T.retries==1?'y':'ies'} so far)`}
-function begin(){T.t=true;T.t0=performance.now();T.tt[0]=T.t0;if(T.m==='redo')return;tm=setInterval(()=>{const e=(performance.now()-T.t0)/1000,s=Math.floor(e);if(s>T.ls){T.ls=s;if(s>0)T.series.push([s,wpm(e),T.err])}live();if(S.mode==='time'&&e>=S.amt)end()},100)}
+function begin(){if(T.m==='test')bumpStart();T.t=true;T.t0=performance.now();T.tt[0]=T.t0;if(T.m==='redo')return;tm=setInterval(()=>{const e=(performance.now()-T.t0)/1000,s=Math.floor(e);if(s>T.ls){T.ls=s;if(s>0)T.series.push([s,wpm(e),T.err])}live();if(S.mode==='time'&&e>=S.amt)end()},100)}
 function submit(w){const t=T.words[T.idx];if(t==null)return;const now=performance.now(),right=w===t;let m=0;for(let j=0;j<Math.min(w.length,t.length);j++)if(w[j]===t[j])m++;
  if(!right&&((T.m==='test'&&isLast())?!S.endlast:S.strict)){T.err++;if(T.m==='test'&&!T.miss.some(x=>x.w===t))T.miss.push({w:t,t:w});T.streak=0;flash();return false}
  T.acc+=m;T.accT+=Math.max(w.length,t.length);
@@ -167,7 +181,7 @@ function results(){const tt=T.tt,last=tt[tt.length-1],dur=S.mode==='time'?S.amt:
  let burst=net;for(let k=0;k+5<=T.lens.length;k++){const dt=tt[k+5]-tt[k];if(dt>200){let c=0;for(let j=k;j<k+5;j++)c+=T.lens[j];if(c){burst=Math.max(burst,c/5/(dt/60000))}}}
  const slow=[];for(let i=1;i<T.lens.length;i++)if(T.lens[i])slow.push([T.words[i],tt[i+1]-tt[i]]);slow.sort((a,b)=>b[1]-a[1]);
  let pb='',key=S.mode==='set'?`set${S.set}`:`${S.mode}${S.amt}${S.set}${S.punct}`;try{const o=JSON.parse(localStorage.getItem('stpb')||'{}');const r0=o[key],old=r0==null?0:typeof r0==='number'?r0:r0.w||0;if(net>old){o[key]={w:net,acc:accp(),raw:Math.round(raw),burst:Math.round(burst),streak:T.best,err:T.err,dur:Math.round(dur),words:T.lens.filter(x=>x).length,d:Date.now()};localStorage.setItem('stpb',JSON.stringify(o));pb=old?`<em>new personal best! (was ${Math.round(old)})</em>`:'<em>first result saved</em>'}else pb=`<span style="color:var(--sub);font-size:13px">best ${Math.round(old)}</span>`}catch(e){}
- pending=T.miss.slice();const f=S.force&&pending.length;
+ logTest(net,raw,burst,dur,slow);pending=T.miss.slice();const f=S.force&&pending.length;
  const st=(l,v)=>`<div class="small"><div class="l">${l}</div><div class="v">${v}</div></div>`;
  $('#res').innerHTML=`<div class="top"><div class="big"><div class="l">wpm</div><div class="v">${Math.round(net)}</div>${pb}</div><div class="big"><div class="l">acc</div><div class="v">${accp()}%</div></div><div class="stats">${st('raw',Math.round(raw))+st('peak burst',Math.round(burst))+st('best streak',T.best)+st('errors',T.err)+st('time',Math.round(dur)+'s')+st('words',T.lens.filter(x=>x).length)}</div></div>${chart()}
  <div class="row">${S.set==='finger'?'':`slowest strokes: `}${slow.slice(0,6).map(s=>`<span class="chip">${esc(s[0])}<em>${(s[1]/1000).toFixed(2)}s</em></span>`).join('')||'–'}</div>
@@ -210,9 +224,97 @@ function pbDetail(k){const r=pbData().find(x=>x.k===k);if(!r)return bests();cons
  $('#bk').onclick=bests;$('#x').onclick=()=>modal(false)}
 $('#gear').onclick=()=>modal(true);$('#best').onclick=bests;$('#modal').onclick=e=>{if(e.target.id==='modal')modal(false)};
 $('#words').onclick=()=>inp.focus();inp.onfocus=()=>$('#words').classList.remove('blur');inp.onblur=()=>{if(view==='test'&&$('#modal').classList.contains('hide')&&!T.ended)$('#words').classList.add('blur')};
-document.addEventListener('keydown',e=>{const mo=!$('#modal').classList.contains('hide');if(e.key==='Escape'&&mo)return modal(false);if(mo)return;
+document.addEventListener('keydown',e=>{const mo=!$('#modal').classList.contains('hide');if(e.key==='Escape'&&mo)return modal(false);if(mo)return;if(view==='stats'){if(e.key==='Escape')show(pv);return}
  
  if(e.key==='Enter'){e.preventDefault();if(view==='res'){pending.length?startRedo():newTest()}else if(view==='test'&&!(T.m==='redo'&&S.force))newTest();return}
  if(view==='test'&&document.activeElement!==inp)inp.focus()});
+
+/* ===== test history, stats page, supabase backup ===== */
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hist=()=>LS('sthist',[]),meta=()=>LS('stmeta',{started:0});
+function bumpStart(){const m=meta();m.started++;LW('stmeta',m)}
+function logTest(net,raw,burst,dur,slow){
+ const b={};for(let k=0;k<T.lens.length;k++){const s=Math.floor((T.tt[k+1]-T.t0)/1000);b[s]=(b[s]||0)+T.lens[k]}
+ const mx=Math.max(0,...Object.keys(b).map(Number)),v=[];for(let s=0;s<mx;s++)v.push((b[s]||0)*12);
+ const mean=v.reduce((a,c)=>a+c,0)/(v.length||1),sd=Math.sqrt(v.reduce((a,c)=>a+(c-mean)**2,0)/(v.length||1)),cv=mean?sd/mean:0,q=v.length>1?100*(1-Math.tanh(cv+cv**3/3+cv**5/5)):100;
+ const t={i:Date.now().toString(36)+Math.random().toString(36).slice(2,8),d:Date.now(),m:S.mode,a:S.mode==='set'?0:S.amt,s:S.set,p:S.punct?1:0,w:+net.toFixed(2),r:+raw.toFixed(2),c:accp(),b:Math.round(burst),k:T.best,e:T.err,t:Math.round(dur),n:T.lens.filter(x=>x).length,q:+q.toFixed(1),x:[...new Set(T.miss.map(m=>m.w))].slice(0,20),z:slow.slice(0,5).map(s=>[s[0],Math.round(s[1])])};
+ const h=hist();h.push(t);LW('sthist',h);cloudPush(t)}
+/* --- supabase --- */
+let cfg=LS('stsb',{url:'',key:''}),sb=null,user=null,smsg='',pv='test';
+function sbInit(){try{if(!window.supabase){smsg='supabase library did not load';return}if(cfg.url&&cfg.key){sb=supabase.createClient(cfg.url,cfg.key);sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;if(user)sync()});sb.auth.onAuthStateChange((_,s)=>{user=s?s.user:null})}}catch(e){smsg=e.message}}
+const row=t=>({user_id:user.id,client_id:t.i,data:t});
+function cloudPush(t){if(sb&&user)sb.from('tests').upsert(row(t),{onConflict:'user_id,client_id'}).then(()=>pushState())}
+function pushState(){return sb&&user?sb.from('user_state').upsert({user_id:user.id,settings:S,pbs:LS('stpb',{}),meta:meta(),updated_at:new Date().toISOString()}):Promise.resolve()}
+async function sync(){if(!sb||!user){smsg='sign in first';return}
+ try{smsg='syncing…';ui();let rem=[],f=0;
+ for(;;){const {data,error}=await sb.from('tests').select('client_id,data').range(f,f+999);if(error)throw error;rem=rem.concat(data);if(data.length<1000)break;f+=1000}
+ const h=hist(),have=new Set(h.map(t=>t.i)),rids=new Set(rem.map(r=>r.client_id));let down=0;
+ rem.forEach(r=>{if(!have.has(r.client_id)){h.push(r.data);down++}});
+ const up=h.filter(t=>!rids.has(t.i));
+ for(let k=0;k<up.length;k+=500){const {error}=await sb.from('tests').upsert(up.slice(k,k+500).map(row),{onConflict:'user_id,client_id'});if(error)throw error}
+ LW('sthist',h);
+ const {data:st}=await sb.from('user_state').select('*').maybeSingle();
+ if(st){const pb=LS('stpb',{});for(const [k,v] of Object.entries(st.pbs||{})){const a=pb[k],aw=a==null?0:typeof a==='number'?a:a.w||0,bw=typeof v==='number'?v:v.w||0;if(bw>aw)pb[k]=v}LW('stpb',pb);const m=meta();m.started=Math.max(m.started,(st.meta||{}).started||0);LW('stmeta',m);if(!saved&&st.settings){Object.assign(S,st.settings);theme();bar()}}
+ await pushState();smsg=`synced ✓  ↑${up.length} ↓${down}`}catch(e){smsg='error: '+(e.message||e)}
+ ui()}
+function ui(){if(!$('#modal').classList.contains('hide')&&$('#mc').dataset.k==='sync')syncUI();if(view==='stats')draw()}
+function syncUI(){const i=(id,p,v,t)=>`<input id="${id}" type="${t||'text'}" placeholder="${p}" value="${esc(v)}">`;
+ $('#mc').dataset.k='sync';
+ $('#mc').innerHTML=`<h3>cloud backup · supabase</h3><div class="row">${user?'signed in as '+esc(user.email):'not signed in'} ${smsg?'· '+esc(smsg):''}</div><h3>project</h3>${i('sbu','project url (https://xxxx.supabase.co)',cfg.url)}${i('sbk','anon / publishable key',cfg.key)}${user?`<button class="btn" id="sy">sync now</button><button class="btn alt" id="so">sign out</button>`:`<h3>account</h3>${i('sbe','email','','email')}${i('sbp','password (6+ characters)','','password')}<button class="btn" id="si">sign in</button><button class="btn alt" id="su">sign up</button>`}<div class="set"><span></span><button id="x">close ✕</button></div>`;
+ const cs=()=>{cfg={url:$('#sbu').value.trim().replace(/\/$/,''),key:$('#sbk').value.trim()};LW('stsb',cfg);sbInit()};
+ const go=fn=>async()=>{cs();if(!sb){smsg=smsg||'enter project url + key';return syncUI()}const {data,error}=await fn($('#sbe').value.trim(),$('#sbp').value);if(error)smsg=error.message;else if(data.session){user=data.session.user;await sync();return syncUI()}else smsg='check your email to confirm, then sign in';syncUI()};
+ if(user){$('#sy').onclick=()=>{cs();sync()};$('#so').onclick=async()=>{await sb.auth.signOut();user=null;smsg='signed out';syncUI()}}else{$('#si').onclick=go((email,password)=>sb.auth.signInWithPassword({email,password}));$('#su').onclick=go((email,password)=>sb.auth.signUp({email,password}))}
+ $('#x').onclick=()=>{modal(false);$('#mc').dataset.k=''};$('#modal').classList.remove('hide')}
+/* --- stats page --- */
+const F={r:'all',m:'all',s:'all'},CH={sp:1,ac:1,a1:1,a2:1};
+const avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0,hms=s=>{s=Math.round(s);return[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const dkey=d=>{const x=new Date(d);return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate()};
+const mavg=(a,n)=>a.map((_,i)=>{const s=a.slice(Math.max(0,i-n+1),i+1);return s.reduce((p,c)=>p+c,0)/s.length});
+const bars=(a,h)=>{const m=Math.max(...a.map(x=>x.v),1);return`<div class="bars" style="height:${h||90}px">${a.map(x=>`<div class="bc" title="${esc(x.t||'')}"><i style="height:${x.v/m*100}%;opacity:${x.o==null?1:x.o}"></i><span>${x.l||''}</span></div>`).join('')}</div>`};
+function stats(){if(view!=='stats')pv=view;show('stats');draw();scrollTo(0,0)}
+function lineChart(L){const n=L.length;if(n<2)return'<div class="pbempty">complete a couple more tests to see the graph</div>';
+ const W=900,H=260,P=34,mx=Math.max(20,Math.ceil(Math.max(...L.map(t=>t.w))/20)*20),X=i=>P+i/(n-1)*(W-2*P),Yw=v=>H-20-v/mx*(H-40),Ya=v=>H-20-v/100*(H-40),w=L.map(t=>t.w);
+ const pl=(v,Y,c,sw,op)=>`<polyline fill="none" stroke="${c}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linejoin="round" points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}"/>`;
+ let g='';for(let k=0;k<=4;k++){const y=H-20-k/4*(H-40);g+=`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P-6}" y="${y+3}" font-size="10" fill="var(--sub)" text-anchor="end">${Math.round(mx*k/4)}</text><text x="${W-P+6}" y="${y+3}" font-size="10" fill="var(--sub)">${k*25}%</text>`}
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}${CH.sp&&n<=400?w.map((v,i)=>`<circle cx="${X(i)}" cy="${Yw(v)}" r="2" fill="var(--main)" opacity=".3"/>`).join(''):''}${CH.ac?pl(mavg(L.map(t=>t.c),10),Ya,'var(--acc)',1.5,.8):''}${CH.a1?pl(mavg(w,10),Yw,'var(--main)',2.5,1):''}${CH.a2?pl(mavg(w,100),Yw,'var(--text)',2,.9):''}</svg>`}
+function heat(all){const c={};all.forEach(t=>{const k=dkey(t.d);c[k]=(c[k]||0)+1});const mx=Math.max(1,...Object.values(c)),td=new Date();td.setHours(0,0,0,0);const N=26,st=new Date(td);st.setDate(st.getDate()-td.getDay()-(N-1)*7);let h='';
+ for(let w=0;w<N;w++)for(let d=0;d<7;d++){const dt=new Date(st);dt.setDate(st.getDate()+w*7+d);if(dt>td)continue;const n=c[dkey(dt)]||0;h+=`<rect x="${w*15}" y="${d*15}" width="12" height="12" rx="3" fill="${n?`color-mix(in srgb,var(--main) ${25+75*n/mx|0}%,transparent)`:'var(--glass)'}"><title>${dt.toDateString()}: ${n} tests</title></rect>`}
+ return`<svg viewBox="0 0 ${N*15} 105" style="width:100%;max-width:${N*15*2}px">${h}</svg>`}
+function streaks(all){const s=new Set(all.map(t=>dkey(t.d)));let cur=0,d=new Date();d.setHours(0,0,0,0);if(!s.has(dkey(d)))d.setDate(d.getDate()-1);while(s.has(dkey(d))){cur++;d.setDate(d.getDate()-1)}
+ const days=[...new Set(all.map(t=>{const x=new Date(t.d);x.setHours(0,0,0,0);return+x}))].sort((a,b)=>a-b);let best=0,run=0;days.forEach((x,i)=>{run=i&&Math.round((x-days[i-1])/864e5)===1?run+1:1;best=Math.max(best,run)});return[cur,best,days.length]}
+function csv(){const h=['date','mode','amount','set','punct','wpm','raw','acc','consistency','burst','streak','errors','secs','words'];const r=hist().sort((a,b)=>a.d-b.d).map(t=>[new Date(t.d).toISOString(),t.m,t.a,t.s,t.p,t.w,t.r,t.c,t.q,t.b,t.k,t.e,t.t,t.n].join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[h.join(','),...r].join('\n')],{type:'text/csv'}));a.download='stenotype.csv';a.click()}
+function draw(){
+ const all=hist().sort((a,b)=>a.d-b.d),now=Date.now(),R={day:864e5,week:6048e5,month:2592e6,'3 months':7776e6};
+ const L=all.filter(t=>(F.r==='all'||now-t.d<R[F.r])&&(F.m==='all'||t.m===F.m)&&(F.s==='all'||t.s===F.s)),n=L.length,started=Math.max(meta().started,all.length),l10=L.slice(-10);
+ const mxf=f=>n?Math.max(...L.map(f)):0,st=(l,v)=>`<div class="pbst"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+ const fb=(k,o)=>o.map(([v,l])=>`<button data-f="${k}" data-v="${v}" class="${F[k]===v?'on':''}">${l||v}</button>`).join('');
+ const card=(m,a)=>{const x=L.filter(t=>t.m===m&&t.a===a).sort((p,q)=>q.w-p.w)[0];return`<div class="mc"><div class="l">${a} ${m==='time'?'sec':'words'}</div><div class="v">${x?Math.round(x.w):'–'}</div><div class="l">${x?x.c+'% acc':'—'}</div></div>`};
+ let h=`<div class="pbtop"><button class="pbback" id="bk2">← back to typing</button><span><button class="pbback" id="sbtn">☁ backup${user?' · on':''}</button> <button class="pbback" id="csv">export csv</button></span></div>
+ <div class="fl"><span>${fb('r',[['all'],['day'],['week'],['month'],['3 months']])}</span><span>${fb('m',[['all'],['time'],['words'],['set','full set']])}</span><span><select id="fset"><option value="all">all word sets</option>${[...new Set(all.map(t=>t.s))].map(k=>`<option value="${k}" ${F.s===k?'selected':''}>${esc(SETS[k]||k)}</option>`).join('')}</select></span></div>`;
+ if(!n)return $('#stats').innerHTML=h+`<div class="card pbempty">no tests here yet. finish a test and it shows up. (tests from before this update weren't logged, only your best times were kept.)</div>`,bindStats();
+ const secs=L.reduce((s,t)=>s+t.t,0),words=L.reduce((s,t)=>s+t.n,0),sk=streaks(all);
+ let cum=0;const pts=L.map(t=>[cum+=t.t/3600,t.w]),sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),den=n*sxx-sx*sx,slope=n>2&&den>1e-9?(n*sxy-sx*sy)/den:0;
+ const top=avg(L.slice(0,10),t=>t.w),cur=avg(l10,t=>t.w);
+ const ten=a=>a.length?a:[];
+ const bk={};L.forEach(t=>{const b=Math.min(14,t.w/10|0);bk[b]=(bk[b]||0)+1});const hb=[];for(let b=0;b<=Math.max(...Object.keys(bk).map(Number));b++)hb.push({v:bk[b]||0,l:b*10,t:`${b*10}-${b*10+9} wpm: ${bk[b]||0} tests`});
+ const days=[];for(let k=29;k>=0;k--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-k);const x=all.filter(t=>dkey(t.d)===dkey(d));days.push({v:x.reduce((s,t)=>s+t.t,0)/60,l:k%5==0?d.getDate():'',t:`${d.toDateString()}: ${(x.reduce((s,t)=>s+t.t,0)/60).toFixed(0)} min, avg ${avg(x,t=>t.w).toFixed(0)} wpm`})}
+ const hrs=[];for(let k=0;k<24;k++){const x=L.filter(t=>new Date(t.d).getHours()===k);hrs.push({v:avg(x,t=>t.w),o:x.length?.35+.65*Math.min(1,x.length/20):0,l:k%3==0?k:'',t:`${k}:00 · ${x.length} tests · avg ${avg(x,t=>t.w).toFixed(0)} wpm`})}
+ const miss={},slw={};L.forEach(t=>{(t.x||[]).forEach(w=>miss[w]=(miss[w]||0)+1);(t.z||[]).forEach(([w,ms])=>{(slw[w]=slw[w]||[]).push(ms)})});
+ const mw=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,14),sw=Object.entries(slw).map(([w,a])=>[w,avg(a,x=>x),a.length]).sort((a,b)=>b[1]-a[1]).slice(0,14);
+ const ss={};L.forEach(t=>(ss[t.s]=ss[t.s]||[]).push(t));
+ h+=`<div class="sh">personal bests</div><div class="mcs">${[15,30,60,120].map(a=>card('time',a)).join('')}</div><div class="mcs" style="margin-top:10px">${[10,25,50,100].map(a=>card('words',a)).join('')}</div>
+ <div class="sh">activity · last 26 weeks</div><div class="card">${heat(all)}</div>
+ <div class="sh">progress</div><div class="fl" style="margin:0 0 8px"><span>${[['sp','speed'],['ac','accuracy'],['a1','avg of 10'],['a2','avg of 100']].map(([k,l])=>`<button data-ch="${k}" class="${CH[k]?'on':''}">${l}</button>`).join('')}</span></div><div class="card">${lineChart(L)}</div>
+ <div class="two"><div><div class="sh">speed distribution (wpm)</div><div class="card">${bars(hb)}</div></div><div><div class="sh">minutes typed · last 30 days</div><div class="card">${bars(days)}</div></div></div>
+ <div class="sh">avg wpm by hour of day</div><div class="card">${bars(hrs,70)}</div>
+ <div class="sh">totals</div><div class="pbstats" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${st('tests started',started)+st('tests completed',`${n}`+(F.r==='all'&&F.m==='all'&&F.s==='all'?` (${Math.round(100*all.length/Math.max(started,1))}%)`:''))+st('restarts / test',(Math.max(0,started-all.length)/Math.max(all.length,1)).toFixed(1))+st('time typing',hms(secs))+st('words typed',words)+st('active days',sk[2])+st('day streak',sk[0]+' <small style="font-size:11px;color:var(--sub)">best '+sk[1]+'</small>')+st('wpm / hour typed',(slope>=0?'+':'')+slope.toFixed(1))+st('first 10 → last 10',`${top.toFixed(0)} → ${cur.toFixed(0)}`)}</div>
+ <div class="sh">speed · accuracy · consistency</div><div class="pbstats" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${[['wpm','w'],['raw wpm','r'],['accuracy','c'],['consistency','q']].map(([l,k])=>{const u=k==='c'||k==='q'?'%':'';return st('highest '+l,mxf(t=>t[k]).toFixed(k==='c'?0:1)+u)+st('average '+l,avg(L,t=>t[k]).toFixed(k==='c'?0:1)+u)+st('last 10 · '+l,avg(l10,t=>t[k]).toFixed(k==='c'?0:1)+u)}).join('')}${st('peak burst',mxf(t=>t.b)+' wpm')+st('best word streak',mxf(t=>t.k))+st('avg errors / test',avg(L,t=>t.e).toFixed(1))}</div>
+ <div class="two"><div><div class="sh">most missed words</div><div class="card">${mw.map(([w,c])=>`<span class="chip">${esc(w)}<s>×${c}</s></span>`).join('')||'<span class="pbempty">none, nice</span>'}</div></div><div><div class="sh">slowest words (avg)</div><div class="card">${sw.map(([w,ms,c])=>`<span class="chip">${esc(w)}<em>${(ms/1000).toFixed(2)}s</em></span>`).join('')||'–'}</div></div></div>
+ <div class="sh">by word set</div><div class="card"><table class="tb"><tr><th>set</th><th>tests</th><th>avg wpm</th><th>best wpm</th><th>avg acc</th></tr>${Object.entries(ss).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>`<tr><td>${esc(SETS[k]||k)}</td><td>${a.length}</td><td>${avg(a,t=>t.w).toFixed(1)}</td><td>${Math.max(...a.map(t=>t.w)).toFixed(1)}</td><td>${avg(a,t=>t.c).toFixed(0)}%</td></tr>`).join('')}</table></div>
+ <div class="sh">recent tests</div><div class="card"><table class="tb"><tr><th>wpm</th><th>raw</th><th>acc</th><th>consistency</th><th>mode</th><th>set</th><th>date</th></tr>${L.slice(-25).reverse().map(t=>`<tr><td><b>${t.w.toFixed(1)}</b></td><td>${t.r.toFixed(1)}</td><td>${t.c}%</td><td>${t.q}%</td><td>${t.m==='set'?'full set':t.a+(t.m==='time'?'s':' words')}${t.p?' · punct':''}</td><td>${esc(SETS[t.s]||t.s)}</td><td>${new Date(t.d).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}</table></div>`;
+ $('#stats').innerHTML=h;bindStats()}
+function bindStats(){const q=$('#stats');q.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F[b.dataset.f]=b.dataset.v;draw()});q.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{CH[b.dataset.ch]^=1;draw()});
+ $('#fset').onchange=e=>{F.s=e.target.value;draw()};$('#bk2').onclick=()=>show(pv);$('#csv').onclick=csv;$('#sbtn').onclick=syncUI}
+$('#stb').onclick=stats;sbInit();
 addEventListener('resize',caret);theme();newTest();document.fonts&&document.fonts.ready.then(caret);
 </script></body></html>
